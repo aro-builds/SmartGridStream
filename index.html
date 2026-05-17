@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Smart Grid Real-Time Operator Core - Live Demo</title>
+    <style>
+        body { font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; background-color: #f8f9fa; color: #333; overflow-x: hidden; }
+        .navbar { background: #ffffff; height: 65px; border-bottom: 1px solid #e0e0e0; display: flex; justify-content: space-between; align-items: center; padding: 0 30px; position: fixed; width: 100%; top: 0; z-index: 1000; box-sizing: border-box; }
+        .nav-logo { font-size: 18px; font-weight: 700; color: #1e272e; display: flex; align-items: center; gap: 10px; }
+        .nav-actions { display: flex; gap: 15px; align-items: center; }
+        .action-btn { background: #f1f3f4; border: 1px solid transparent; padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; color: #3c4043; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s; text-decoration: none; }
+        .action-btn:hover { background: #e8eaed; border-color: #dadce0; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+        .ai-active-btn { background: #f3e5f5; color: #7b1fa2; }
+        .ai-active-btn:hover { background: #e1bee7; }
+        .wrapper { max-width: 1200px; margin: 95px auto 40px auto; padding: 0 20px; box-sizing: border-box; }
+        .cards { display: flex; gap: 20px; margin-bottom: 25px; }
+        .card { background: white; padding: 20px; border-radius: 8px; flex: 1; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border: 1px solid #e0e0e0; }
+        .card h3 { margin: 0 0 5px 0; color: #5f6368; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; }
+        .card p { margin: 0; font-size: 26px; font-weight: 700; color: #202124; }
+        .view-container { background: white; padding: 20px; border-radius: 8px; border: 1px solid #e0e0e0; margin-bottom: 25px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        table { width: 100%; border-collapse: collapse; background: white; }
+        th, td { padding: 14px 18px; text-align: left; border-bottom: 1px solid #f1f3f4; font-size: 13.5px; }
+        th { background-color: #f8f9fa; color: #5f6368; font-weight: 600; text-transform: uppercase; font-size: 11px; }
+        .side-drawer { position: fixed; right: -400px; top: 65px; width: 380px; height: calc(100vh - 65px); background: #ffffff; box-shadow: -4px 0 15px rgba(0,0,0,0.08); z-index: 999; transition: right 0.3s ease-out; display: flex; flex-direction: column; border-left: 1px solid #e0e0e0; padding: 20px; box-sizing: border-box; }
+        .drawer-open { right: 0 !important; }
+        .chat-box { flex: 1; overflow-y: auto; padding: 5px; margin-bottom: 15px; }
+        .chat-input-bar { display: flex; gap: 8px; }
+        .chat-input { flex: 1; padding: 10px; border: 1px solid #dadce0; border-radius: 8px; font-size: 13px; outline: none; }
+        .chat-submit { padding: 10px 16px; background: #7b1fa2; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px; }
+        .badge { background: #9b59b6; color: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; margin-left: 10px; vertical-align: middle; }
+    </style>
+    <script>
+        // Simulate real-time streaming updates on the public static demo page
+        let chatHistory = [
+            { sender: "assistant", text: "Hello Operator! I am your Intelligent Cloud Copilot. Ask me about system risks or operations protocols." }
+        ];
+
+        function toggleDrawer() {
+            document.getElementById("aiDrawer").classList.toggle("drawer-open");
+        }
+
+        function handleDemoChat(event) {
+            event.preventDefault();
+            let input = document.getElementById("chat-field");
+            let text = input.value.trim();
+            if(!text) return;
+
+            chatHistory.append({ sender: "user", text: text });
+            input.value = "";
+            renderChat();
+
+            // Interactive Mock Responses mimicking your real backend system logic
+            setTimeout(() => {
+                let response = "🤖 **PUBLIC DEMO ANALYTICS:** The sandbox environment is tracking active telemetry streams safely. In production, this assistant hooks natively into your local Kafka broker and LM Studio / Ollama neural infrastructure layer.";
+                if(text.toLowerCase().includes("risk")) {
+                    response = "🤖 **PUBLIC DEMO ANALYTICS:** Live Kafka simulation metrics indicate a stable grid profile with a low power deficit probability index of **14.25%** across all regional nodes.";
+                } else if (text.toLowerCase().includes("protocol")) {
+                    response = "⚡ **LOCAL PROTOCOL MEMORY:**<br>1. If Risk index exceeds 50%, backup storage reserves deploy automatically.<br>2. If battery levels drop below 20%, a Kafka broadcast forces macro-grid redirection.";
+                }
+                chatHistory.append({ sender: "assistant", text: response });
+                renderChat();
+            }, 600);
+        }
+
+        function renderChat() {
+            let box = document.getElementById("scroll-box");
+            box.innerHTML = chatHistory.map(c => `
+                <div style="display: flex; justify-content:${c.sender === 'user' ? 'flex-end' : 'flex-start'}; margin-bottom: 12px;">
+                    <div style="background:${c.sender === 'user' ? '#10ac84' : '#f1f2f6'}; color:${c.sender === 'user' ? 'white' : '#2f3542'}; padding: 10px 14px; border-radius:12px; max-width:85%; font-size:13px; line-height:1.4;">
+                        ${c.text}
+                    </div>
+                </div>
+            `).join("");
+            box.scrollTop = box.scrollHeight;
+        }
+    </script>
+</head>
+<body>
+
+    <div class="navbar">
+        <div class="nav-logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1e272e" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            Smart Grid Real-Time Operator Core <span class="badge" style="background:#3498db;">LIVE PREVIEW</span>
+        </div>
+        <div class="nav-actions">
+            <button class="action-btn" onclick="alert('In production, this link binds directly to your local Kafdrop Web GUI container running on Port 9000.')">View Stream Logs (Kafdrop)</button>
+            <button class="action-btn ai-active-btn" onclick="toggleDrawer()">Ask Grid Assistant</button>
+        </div>
+    </div>
+
+    <div class="wrapper">
+        <div class="cards">
+            <div class="card" style="border-top: 3px solid #3498db;"><h3>Avg Generation</h3><p>54.80 kW</p></div>
+            <div class="card" style="border-top: 3px solid #2ecc71;"><h3>Avg Demand</h3><p>42.15 kW</p></div>
+            <div class="card" style="border-top: 3px solid #2ecc71;"><h3>Live Grid Status</h3><p style="color:#2ecc71; font-size:20px;">✅ GRID HEALTHY</p></div>
+        </div>
+
+        <div class="view-container">
+            <h4 style="margin: 0 0 12px 0; color: #202124; font-size:15px; font-weight:600;">📊 System Volatility Load Density Curve (Sandbox Baseline Simulation)</h4>
+            <svg viewBox="0 0 800 180" width="100%" height="180" style="background: #fafafa; border-radius: 6px; border: 1px solid #e0e0e0;">
+                <line x1="0" y1="150" x2="800" y2="150" stroke="#b2bec3" stroke-width="1.5"/>
+                <line x1="400" y1="10" x2="400" y2="150" stroke="#2d3436" stroke-width="1.2" stroke-dasharray="3"/>
+                <polyline points="100,140 200,130 300,90 400,40 500,80 600,120 700,145" fill="none" stroke="#0984e3" stroke-width="2.5"/>
+                <text x="10" y="170" fill="#777" font-size="10.5">-100 kW (Deficit Hazard)</text>
+                <text x="375" y="170" fill="#333" font-size="10.5" font-weight="bold">0.0 Balanced</text>
+                <text x="690" y="170" fill="#777" font-size="10.5">+100 kW (Surplus Peak)</text>
+            </svg>
+        </div>
+
+        <div class="view-container">
+            <div style="font-weight: bold; margin-bottom: 15px; font-size:14px; color:#202124;">📋 Live Ingestion Monitoring Matrix</div>
+            <table>
+                <thead><tr><th>Geographic Zone ID</th><th>Current Generation</th><th>Current Demand</th><th>Net Power Balance</th><th>Battery Level (SoC)</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>zone_north_01</strong></td><td>62.40 kW</td><td>45.10 kW</td><td style="color:#2ecc71; font-weight:bold;">+17.30 kW</td><td>84%</td></tr>
+                    <tr><td><strong>zone_south_02</strong></td><td>38.15 kW</td><td>49.20 kW</td><td style="color:#e74c3c; font-weight:bold;">-11.05 kW</td><td>42%</td></tr>
+                    <tr><td><strong>zone_east_03</strong></td><td>63.85 kW</td><td>32.15 kW</td><td style="color:#2ecc71; font-weight:bold;">+31.70 kW</td><td>91%</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="side-drawer" id="aiDrawer">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #f1f3f4; padding-bottom:12px; margin-bottom:15px;">
+            <h3 style="margin:0; color:#202124; font-size:15px; font-weight:600;">🤖 Operations System Advisor</h3>
+            <button onclick="toggleDrawer()" style="background:none; border:none; font-size:18px; cursor:pointer; color:#5f6368; font-weight:bold;">&times;</button>
+        </div>
+        <div class="chat-box" id="scroll-box">
+            <div style="display: flex; justify-content: flex-start; margin-bottom: 12px;">
+                <div style="background:#f1f2f6; color:#2f3542; padding: 10px 14px; border-radius:12px; max-width:85%; font-size:13px; line-height:1.4;">
+                    Hello Operator! I am your Intelligent Cloud Copilot. Ask me about system risks or operations protocols.
+                </div>
+            </div>
+        </div>
+        <form onsubmit="handleDemoChat(event)" class="chat-input-bar">
+            <input type="text" id="chat-field" class="chat-input" placeholder="Ask about risks or protocols..." autocomplete="off" required>
+            <button type="submit" class="chat-submit">Ask</button>
+        </form>
+    </div>
+
+</body>
+</html>

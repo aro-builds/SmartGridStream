@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  smartgrid-kafka:
+    image: apache/kafka:3.7.0
+    container_name: smartgrid-kafka-broker
+    ports:
+      - "9094:9094"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: 'broker,controller'
+      KAFKA_CONTROLLER_QUORUM_VOTERS: '1@localhost:9095'
+      # Added INTERNAL listener for Kafdrop and PLAINTEXT for your host machine
+      KAFKA_LISTENERS: 'PLAINTEXT://0.0.0.0:9094,INTERNAL://0.0.0.0:29092,CONTROLLER://0.0.0.0:9095'
+      KAFKA_ADVERTISED_LISTENERS: 'PLAINTEXT://localhost:9094,INTERNAL://smartgrid-kafka:29092'
+      KAFKA_CONTROLLER_LISTENER_NAMES: 'CONTROLLER'
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: 'PLAINTEXT:PLAINTEXT,INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT'
+      KAFKA_INTER_BROKER_LISTENER_NAME: 'INTERNAL'
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_LOG_DIRS: '/var/lib/kafka/data'
+    volumes:
+      - smartgrid_kraft:/var/lib/kafka/data
+
+  kafdrop:
+    image: obsidiandynamics/kafdrop:latest
+    container_name: smartgrid-kafdrop-gui
+    ports:
+      - "9000:9000"
+    environment:
+      # Directing Kafdrop to use the dedicated internal port
+      KAFKA_BROKERCONNECT: "smartgrid-kafka:29092"
+    depends_on:
+      - smartgrid-kafka
+
+volumes:
+  smartgrid_kraft:
